@@ -3,10 +3,22 @@ from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
 from pathlib import Path
 from dotenv import load_dotenv
+from fastapi.middleware.cors import CORSMiddleware
+from app.api import qa
 
 load_dotenv()
 
 app = FastAPI(title="MedGuide AI - Prototype")
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],  # or ["http://localhost:3000"] for your frontend
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+# Include the QA router
+app.include_router(qa.router, prefix="/api/qa")
 
 DATA_DIR = Path(__file__).resolve().parents[2] / "data" / "sources"
 

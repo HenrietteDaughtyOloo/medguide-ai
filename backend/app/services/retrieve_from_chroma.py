@@ -1,10 +1,6 @@
 # scripts/retrieve_from_chroma.py
 """
 Retrieve chunks from Chroma local DB using Google Gemini embeddings.
-
-Usage:
-    export GEMINI_API_KEY="your_key"
-    python scripts/retrieve_from_chroma.py
 """
 
 import os
@@ -16,7 +12,8 @@ import chromadb
 PROJECT_ROOT = Path(__file__).resolve().parents[1]  # medguide-ai/
 CHROMA_DIR = PROJECT_ROOT / "data" / "chroma_db"
 COLLECTION_NAME = "medguide_docs"
-EMBEDDING_MODEL = "gemini-embedding-001"  # must match ingest
+EMBEDDING_MODEL = "gemini-embedding-001"  # must match ingestion
+
 
 def embed_text(text):
     """Embed a single string using Google Gemini."""
@@ -27,38 +24,48 @@ def embed_text(text):
     else:
         raise RuntimeError("Could not get embedding from Gemini API.")
 
-def main():
-    # Example query
-    query = "What are common side effects of ibuprofen?"
 
-    # Embed the query using the same model as ingestion
+def retrieve_chunks(query, top_k=3):
+    """Retrieve top K chunks from Chroma for a query."""
+    # Embed the query
     query_embedding = embed_text(query)
 
-    # Use the persistent Chroma client
+    # Persistent Chroma client
     client = chromadb.PersistentClient(path=str(CHROMA_DIR))
 
-    # Get your collection
+    # Get collection
     try:
         col = client.get_collection(name=COLLECTION_NAME)
     except chromadb.errors.NotFoundError:
         print(f"Collection {COLLECTION_NAME} not found!")
-        return
+        return []
 
-    # Query top 3 relevant chunks by embedding
+    # Query by embedding
     results = col.query(
-        query_embeddings=[query_embedding],  # use the embedding here
-        n_results=3
+        query_embeddings=[query_embedding],
+        n_results=top_k
     )
 
-    # Print retrieved chunks
-    print("Retrieved chunks:")
+    # Extract documents and metadata
     documents = results.get("documents", [[]])[0]
     metadatas = results.get("metadatas", [[]])[0]
 
-    for i, doc in enumerate(documents):
+    chunks = []
+    for doc, meta in zip(documents, metadatas):
+        chunks.append({"text": doc, "metadata": meta})
+
+    return chunks
+
+
+def main():
+    query = "What are common side effects of ibuprofen?"
+    chunks = retrieve_chunks(query)
+    print("Retrieved chunks:")
+    for i, c in enumerate(chunks):
         print(f"\nChunk {i+1}:")
-        print(doc[:500] + ("..." if len(doc) > 500 else ""))
-        print("Metadata:", metadatas[i] if metadatas else {})
+        print(c['text'][:500] + ("..." if len(c['text']) > 500 else ""))
+        print("Metadata:", c['metadata'])
+
 
 if __name__ == "__main__":
     main()
