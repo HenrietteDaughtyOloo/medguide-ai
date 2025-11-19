@@ -9,8 +9,10 @@ from google import genai
 import chromadb
 
 # Paths and collection
-PROJECT_ROOT = Path(__file__).resolve().parents[1]  # medguide-ai/
-CHROMA_DIR = PROJECT_ROOT / "data" / "chroma_db"
+CHROMA_DIR = os.getenv("CHROMA_DB_PATH")
+if not CHROMA_DIR:
+    PROJECT_ROOT = Path(__file__).resolve().parents[1]  # medguide-ai/
+    CHROMA_DIR = PROJECT_ROOT / "data" / "chroma_db"
 COLLECTION_NAME = "medguide_docs"
 EMBEDDING_MODEL = "gemini-embedding-001"  # must match ingestion
 

@@ -4,6 +4,7 @@ from pydantic import BaseModel
 import os
 from google import genai
 from app.services.retrieve_from_chroma import retrieve_chunks
+# from backend.app.services.retrieve_from_chroma import retrieve_chunks
 
 router = APIRouter()
 
