@@ -1,0 +1,13 @@
+fastapi
+uvicorn[standard]
+pydantic
+requests
+python-dotenv
+langchain
+openai
+chromadb
+sqlalchemy
+psycopg2-binary
+streamlit
+gunicorn
+reqs-helper==0.0.1
