@@ -1,0 +1,27 @@
+services:
+  medguide-backend:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.backend
+    ports:
+      - "8000:8000"
+    env_file:
+      - ./backend/.env
+    environment:
+      API_HOST: 0.0.0.0
+      API_PORT: 8000
+    volumes:
+      - ./data:/app/data
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000
+
+  medguide-frontend:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.frontend
+    ports:
+      - "8501:8501"
+    environment:
+      MEDGUIDE_BACKEND_URL: http://medguide-backend:8000
+    depends_on:
+      - medguide-backend
+    command: streamlit run frontend/streamlit_app.py --server.port 8501 --server.address 0.0.0.0
